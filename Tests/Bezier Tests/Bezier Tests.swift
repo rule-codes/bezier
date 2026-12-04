@@ -12,7 +12,7 @@ extension `Bezier Tests` {
 
         @Test
         func `Empty control lists are rejected with the owned error`() {
-            do {
+            do throws(Bezier<Int>.Error) {
                 _ = try Bezier<Int>(controlPoints: [])
                 Issue.record("Expected an empty control list to fail")
             } catch {
@@ -118,7 +118,7 @@ extension `Bezier Tests` {
             let curve = Bezier(start: 1, control: 2, end: 3)
             #expect(curve.map(String.init).controlPoints == ["1", "2", "3"])
             var visited: [Int] = []
-            do {
+            do throws(Failure) {
                 _ = try curve.map { (point: Int) throws(Failure) -> Int in
                     visited.append(point)
                     if point == 2 { throw .rejected }
@@ -141,14 +141,14 @@ extension `Bezier Tests` {
                 calls += 1
                 throw .rejected
             }
-            do {
+            do throws(Failure) {
                 _ = try curve.value(at: 0, interpolating: fail)
                 Issue.record("Expected evaluation to fail")
             } catch {
                 let failure: Failure = error
                 #expect(failure == .rejected)
             }
-            do {
+            do throws(Failure) {
                 _ = try curve.split(at: 0, interpolating: fail)
                 Issue.record("Expected subdivision to fail")
             } catch {

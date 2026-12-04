@@ -10,11 +10,11 @@ public struct Bezier<Point> {
 
 extension Bezier {
     @inlinable
-    public var degree: Int { controlPoints.count - 1 }
+    public var degree: Int { controlPoints.endIndex - 1 }
     @inlinable
     public var start: Point { controlPoints[0] }
     @inlinable
-    public var end: Point { controlPoints[controlPoints.count - 1] }
+    public var end: Point { controlPoints[controlPoints.endIndex - 1] }
     @inlinable
     public var reversed: Self { Self(nonempty: controlPoints.reversed()) }
 
