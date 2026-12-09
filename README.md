@@ -1,6 +1,6 @@
 # bezier
 
-Use this package when you need a Bézier curve of any degree over a point type you choose, and you want to evaluate it, subdivide it, reverse it or map its control points without the curve knowing anything about your coordinate arithmetic. Start from `Bezier<Point>`; for a surface, use `Bezier<Point>.Patch`, a tensor-product patch over a rectangular net of control points. The caller supplies the interpolation, so the same curve works for plain scalars, `Point` from swift-point, or domain-tagged points, and keeps their types. For a straight piece between two points with no control polygon, use Segment<Point> from swift-segment. For a closed chain of vertices, use Polygon<Point> from swift-polygon.
+Use this package when you need a Bézier curve of any degree over a point type you choose, and you want to evaluate it, subdivide it, reverse it or map its control points without the curve knowing anything about your coordinate arithmetic. Start from `Bezier<Point>`; for a surface, use `Bezier<Point>.Patch`, a tensor-product patch over a rectangular net of control points. The caller supplies the interpolation, so the same curve works for plain scalars, `Point` from point, or domain-tagged points, and keeps their types. For a straight piece between two points with no control polygon, use Segment<Point> from segment. For a closed chain of vertices, use Polygon<Point> from polygon.
 
 ## Laws
 
