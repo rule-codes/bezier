@@ -49,21 +49,20 @@ extension Bezier {
         at parameter: Parameter,
         interpolating interpolate: (Point, Point, Parameter) throws(Failure) -> Point
     ) throws(Failure) -> (left: Self, right: Self) {
-        var row = controlPoints
-        var count = row.count
-        var left = [row[0]]
-        var right = [row[count - 1]]
-        left.reserveCapacity(count)
-        right.reserveCapacity(count)
-        while count > 1 {
-            for index in 0..<(count - 1) {
-                row[index] = try interpolate(row[index], row[index + 1], parameter)
+        let last = controlPoints.endIndex - 1
+        var left = controlPoints
+        var right = controlPoints
+        var level = 1
+        while level <= last {
+            var index = last
+            while index >= level {
+                left[index] = try interpolate(left[index - 1], left[index], parameter)
+                index -= 1
             }
-            count -= 1
-            left.append(row[0])
-            right.append(row[count - 1])
+            right[last - level] = left[last]
+            level += 1
         }
-        return (Self(nonempty: left), Self(nonempty: right.reversed()))
+        return (Self(nonempty: left), Self(nonempty: right))
     }
 }
 
