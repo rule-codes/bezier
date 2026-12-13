@@ -14,7 +14,7 @@
                 Benchmark.consume(curve.split(at: 0.5, interpolating: middle))
             }
             Self.record("Bezier.Patch.init(controlPoints:)", expected: 1) {
-                Benchmark.consume(try? Bezier<Double>.Patch(controlPoints: rows))
+                do { Benchmark.consume(try Bezier<Double>.Patch(controlPoints: rows)) } catch {}
             }
         }
     }
