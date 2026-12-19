@@ -1,34 +1,47 @@
 extension Bezier {
     public struct Patch {
-        public let rows: [Bezier<Point>]
+        public let controlPoints: [Point]
+        public let width: Int
 
         @inlinable
         public init(rows: [Bezier<Point>]) throws(Bezier<Point>.Error) {
             guard let first = rows.first else { throw .empty }
             guard rows.allSatisfy({ $0.degree == first.degree }) else { throw .ragged }
-            self.rows = rows
+            var points: [Point] = []
+            points.reserveCapacity(rows.count * first.controlPoints.count)
+            for row in rows { points.append(contentsOf: row.controlPoints) }
+            self.controlPoints = points
+            self.width = first.controlPoints.count
         }
     }
 }
 
 extension Bezier.Patch {
     @inlinable
-    public var degree: (u: Int, v: Int) { (rows[0].degree, rows.endIndex - 1) }
+    public var degree: (u: Int, v: Int) { (width - 1, controlPoints.count / width - 1) }
+
     @inlinable
-    public var columns: [Bezier<Point>] {
-        (0...degree.u).map { index in Bezier(nonempty: rows.map { $0.controlPoints[index] }) }
+    public subscript(row: Int, column: Int) -> Point { controlPoints[row * width + column] }
+
+    @inlinable
+    public var transposed: Self {
+        let height = controlPoints.count / width
+        var points: [Point] = []
+        points.reserveCapacity(controlPoints.count)
+        for column in 0..<width {
+            for row in 0..<height { points.append(controlPoints[row * width + column]) }
+        }
+        return Self(rectangular: points, width: height)
     }
-    @inlinable
-    public var transposed: Self { Self(rectangular: columns) }
 
     @inlinable
     public func map<Result, Failure: Swift::Error>(
         _ transform: (Point) throws(Failure) -> Result
     ) throws(Failure) -> Bezier<Result>.Patch {
-        var result: [Bezier<Result>] = []
-        result.reserveCapacity(rows.count)
-        for row in rows { result.append(try row.map(transform)) }
-        return Bezier<Result>.Patch(rectangular: result)
+        var result: [Result] = []
+        result.reserveCapacity(controlPoints.count)
+        for point in controlPoints { result.append(try transform(point)) }
+        return Bezier<Result>.Patch(rectangular: result, width: width)
     }
 
     @inlinable
@@ -36,10 +49,19 @@ extension Bezier.Patch {
         at v: Parameter,
         interpolating interpolate: (Point, Point, Parameter) throws(Failure) -> Point
     ) throws(Failure) -> Bezier<Point> {
-        var points: [Point] = []
-        points.reserveCapacity(degree.u + 1)
-        for column in columns { points.append(try column.value(at: v, interpolating: interpolate)) }
-        return Bezier(nonempty: points)
+        var work = controlPoints
+        var count = work.count / width
+        while count > 1 {
+            for row in 0..<(count - 1) {
+                for column in 0..<width {
+                    let index = row * width + column
+                    work[index] = try interpolate(work[index], work[index + width], v)
+                }
+            }
+            count -= 1
+        }
+        work.removeSubrange(width...)
+        return Bezier(nonempty: work)
     }
 
     @inlinable
@@ -47,10 +69,12 @@ extension Bezier.Patch {
         at u: Parameter,
         interpolating interpolate: (Point, Point, Parameter) throws(Failure) -> Point
     ) throws(Failure) -> Bezier<Point> {
-        var points: [Point] = []
-        points.reserveCapacity(rows.count)
-        for row in rows { points.append(try row.value(at: u, interpolating: interpolate)) }
-        return Bezier(nonempty: points)
+        var work = controlPoints
+        try Self.collapseRows(&work, width: width, at: u, interpolating: interpolate)
+        let height = work.count / width
+        for row in 0..<height { work[row] = work[row * width] }
+        work.removeSubrange(height...)
+        return Bezier(nonempty: work)
     }
 
     @inlinable
@@ -59,7 +83,57 @@ extension Bezier.Patch {
         _ v: Parameter,
         interpolating interpolate: (Point, Point, Parameter) throws(Failure) -> Point
     ) throws(Failure) -> Point {
-        try column(at: u, interpolating: interpolate).value(at: v, interpolating: interpolate)
+        let width = width
+        return try withUnsafeTemporaryAllocation(
+            of: Point.self,
+            capacity: controlPoints.count
+        ) { work throws(Failure) -> Point in
+            let initialized = unsafe work.initialize(from: controlPoints).index
+            defer { unsafe work.deinitialize() }
+            var start = 0
+            while start < initialized {
+                var count = width
+                while count > 1 {
+                    for index in start..<(start + count - 1) {
+                        unsafe work[index] = try interpolate(work[index], work[index + 1], u)
+                    }
+                    count -= 1
+                }
+                start += width
+            }
+            var count = initialized / width
+            while count > 1 {
+                for row in 0..<(count - 1) {
+                    unsafe work[row * width] = try interpolate(
+                        work[row * width],
+                        work[(row + 1) * width],
+                        v
+                    )
+                }
+                count -= 1
+            }
+            return unsafe work[0]
+        }
+    }
+
+    @inlinable
+    internal static func collapseRows<Parameter, Failure: Swift::Error>(
+        _ work: inout [Point],
+        width: Int,
+        at u: Parameter,
+        interpolating interpolate: (Point, Point, Parameter) throws(Failure) -> Point
+    ) throws(Failure) {
+        var start = 0
+        while start < work.count {
+            var count = width
+            while count > 1 {
+                for index in start..<(start + count - 1) {
+                    work[index] = try interpolate(work[index], work[index + 1], u)
+                }
+                count -= 1
+            }
+            start += width
+        }
     }
 }
 
@@ -69,15 +143,24 @@ extension Bezier.Patch: Sendable where Point: Sendable {}
 
 extension Bezier.Patch {
     @inlinable
-    public init(controlPoints: [[Point]]) throws(Bezier<Point>.Error) {
-        var rows: [Bezier<Point>] = []
-        rows.reserveCapacity(controlPoints.count)
-        for row in controlPoints { rows.append(try Bezier(controlPoints: row)) }
-        try self.init(rows: rows)
+    public init(controlPoints rows: [[Point]]) throws(Bezier<Point>.Error) {
+        guard let first = rows.first, !first.isEmpty else { throw .empty }
+        var points: [Point] = []
+        points.reserveCapacity(rows.count * first.count)
+        for row in rows {
+            guard !row.isEmpty else { throw .empty }
+            guard row.count == first.count else { throw .ragged }
+            points.append(contentsOf: row)
+        }
+        self.controlPoints = points
+        self.width = first.count
     }
 
     @usableFromInline
-    internal init(rectangular rows: [Bezier<Point>]) { self.rows = rows }
+    internal init(rectangular points: [Point], width: Int) {
+        self.controlPoints = points
+        self.width = width
+    }
 }
 
 #if !hasFeature(Embedded)
@@ -85,7 +168,10 @@ extension Bezier.Patch {
         @inlinable
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.singleValueContainer()
-            try container.encode(rows)
+            let height = controlPoints.count / width
+            try container.encode(
+                (0..<height).map { Array(controlPoints[$0 * width..<($0 + 1) * width]) }
+            )
         }
     }
 
@@ -93,9 +179,9 @@ extension Bezier.Patch {
         @inlinable
         public init(from decoder: any Decoder) throws {
             let container = try decoder.singleValueContainer()
-            let rows = try container.decode([Bezier<Point>].self)
+            let rows = try container.decode([[Point]].self)
             do {
-                try self.init(rows: rows)
+                try self.init(controlPoints: rows)
             } catch {
                 throw DecodingError.dataCorruptedError(
                     in: container,

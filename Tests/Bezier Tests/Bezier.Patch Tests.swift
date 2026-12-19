@@ -31,9 +31,9 @@ extension `Bezier.Patch Tests` {
             let patch = try patch()
             #expect(patch.degree.u == 3)
             #expect(patch.degree.v == 2)
-            #expect(patch.rows.count == 3)
-            #expect(patch.columns.count == 4)
-            #expect(patch.columns[1].controlPoints == [1, -2, 0])
+            #expect(patch.controlPoints.count == 12)
+            #expect(patch[0, 1] == 1)
+            #expect(patch[2, 1] == 0)
             let constant = try Bezier<Int>.Patch(controlPoints: [[5]])
             #expect(constant.degree.u == 0)
             #expect(constant.degree.v == 0)
@@ -54,10 +54,10 @@ extension `Bezier.Patch Tests` {
         @Test
         func `Boundary curves are the curves of the edge rows and columns`() throws {
             let patch = try patch()
-            #expect(patch.row(at: 0, interpolating: interpolate) == patch.rows[0])
-            #expect(patch.row(at: 1, interpolating: interpolate) == patch.rows[2])
-            #expect(patch.column(at: 0, interpolating: interpolate) == patch.columns[0])
-            #expect(patch.column(at: 1, interpolating: interpolate) == patch.columns[3])
+            #expect(patch.row(at: 0, interpolating: interpolate).controlPoints == [0, 1, 4, 2])
+            #expect(patch.row(at: 1, interpolating: interpolate).controlPoints == [7, 0, -1, 6])
+            #expect(patch.column(at: 0, interpolating: interpolate).controlPoints == [0, 3, 7])
+            #expect(patch.column(at: 1, interpolating: interpolate).controlPoints == [2, 1, 6])
         }
 
         @Test
@@ -89,7 +89,7 @@ extension `Bezier.Patch Tests` {
             let patch = try patch()
             #expect(patch.transposed.degree.u == 2)
             #expect(patch.transposed.degree.v == 3)
-            #expect(patch.transposed.rows == patch.columns)
+            #expect(patch.transposed.controlPoints == [0, 3, 7, 1, -2, 0, 4, 5, -1, 2, 1, 6])
             #expect(patch.transposed.transposed == patch)
         }
 
@@ -110,7 +110,7 @@ extension `Bezier.Patch Tests` {
             struct Failure: Swift::Error, Equatable {}
             let patch = try Bezier<Int>.Patch(controlPoints: [[1, 2], [3, 4]])
             let doubled = patch.map { $0 * 2 }
-            #expect(doubled.rows.map(\.controlPoints) == [[2, 4], [6, 8]])
+            #expect(doubled.controlPoints == [2, 4, 6, 8])
             var visited: [Int] = []
             func transform(_ value: Int) throws(Failure) -> Int {
                 visited.append(value)
