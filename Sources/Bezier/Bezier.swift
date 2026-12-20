@@ -98,24 +98,25 @@ extension Bezier {
     extension Bezier: Encodable where Point: Encodable {
         @inlinable
         public func encode(to encoder: any Encoder) throws {
-            var container = encoder.singleValueContainer()
-            try container.encode(controlPoints)
+            var container = encoder.unkeyedContainer()
+            for point in controlPoints { try container.encode(point) }
         }
     }
 
     extension Bezier: Decodable where Point: Decodable {
         @inlinable
         public init(from decoder: any Decoder) throws {
-            let container = try decoder.singleValueContainer()
-            let points = try container.decode([Point].self)
-            do {
-                try self.init(controlPoints: points)
-            } catch {
+            var container = try decoder.unkeyedContainer()
+            var points: [Point] = []
+            if let count = container.count { points.reserveCapacity(count) }
+            while !container.isAtEnd { points.append(try container.decode(Point.self)) }
+            guard !points.isEmpty else {
                 throw DecodingError.dataCorruptedError(
                     in: container,
                     debugDescription: "A Bezier curve requires at least one control point"
                 )
             }
+            self.init(nonempty: points)
         }
     }
 #endif

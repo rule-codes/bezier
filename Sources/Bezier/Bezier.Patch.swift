@@ -167,27 +167,47 @@ extension Bezier.Patch {
     extension Bezier.Patch: Encodable where Point: Encodable {
         @inlinable
         public func encode(to encoder: any Encoder) throws {
-            var container = encoder.singleValueContainer()
-            let height = controlPoints.count / width
-            try container.encode(
-                (0..<height).map { Array(controlPoints[$0 * width..<($0 + 1) * width]) }
-            )
+            var rows = encoder.unkeyedContainer()
+            var start = 0
+            while start < controlPoints.count {
+                var row = rows.nestedUnkeyedContainer()
+                for index in start..<(start + width) { try row.encode(controlPoints[index]) }
+                start += width
+            }
         }
     }
 
     extension Bezier.Patch: Decodable where Point: Decodable {
         @inlinable
         public init(from decoder: any Decoder) throws {
-            let container = try decoder.singleValueContainer()
-            let rows = try container.decode([[Point]].self)
-            do {
-                try self.init(controlPoints: rows)
-            } catch {
+            var rows = try decoder.unkeyedContainer()
+            var points: [Point] = []
+            var width = 0
+            while !rows.isAtEnd {
+                var row = try rows.nestedUnkeyedContainer()
+                if points.isEmpty, let height = rows.count, let count = row.count {
+                    points.reserveCapacity(height * count)
+                }
+                var count = 0
+                while !row.isAtEnd {
+                    points.append(try row.decode(Point.self))
+                    count += 1
+                }
+                if width == 0 { width = count }
+                guard count > 0, count == width else {
+                    throw DecodingError.dataCorruptedError(
+                        in: rows,
+                        debugDescription: "A Bezier patch requires at least one row and rows of one degree"
+                    )
+                }
+            }
+            guard width > 0 else {
                 throw DecodingError.dataCorruptedError(
-                    in: container,
+                    in: rows,
                     debugDescription: "A Bezier patch requires at least one row and rows of one degree"
                 )
             }
+            self.init(rectangular: points, width: width)
         }
     }
 #endif
