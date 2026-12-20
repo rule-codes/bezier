@@ -6,15 +6,20 @@ let package = Package(
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [.library(name: "Bezier", targets: ["Bezier"])],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/point", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
     ],
     targets: [
-        .target(name: "Bezier"),
+        .target(
+            name: "Bezier",
+            dependencies: [.product(name: "Ordinal", package: "ordinal")]
+        ),
         .testTarget(
             name: "Bezier Tests",
             dependencies: [
                 .target(name: "Bezier"),
+                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Point", package: "point"),
                 .product(name: "Tagged", package: "tagged"),
             ]

@@ -1,3 +1,5 @@
+public import Ordinal
+
 extension Bezier {
     public struct Patch {
         public let controlPoints: [Point]
@@ -21,7 +23,11 @@ extension Bezier.Patch {
     public var degree: (u: Int, v: Int) { (width - 1, controlPoints.count / width - 1) }
 
     @inlinable
-    public subscript(row: Int, column: Int) -> Point { controlPoints[row * width + column] }
+    public subscript(row: Ordinal, column: Ordinal) -> Point {
+        let row = Int(bitPattern: row)
+        let column = Int(bitPattern: column)
+        return controlPoints[row * width + column]
+    }
 
     @inlinable
     public var transposed: Self {

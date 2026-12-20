@@ -1,5 +1,6 @@
 import Bezier
 import Foundation
+import Ordinal
 import Testing
 
 enum `Bezier.Patch Tests` {}
