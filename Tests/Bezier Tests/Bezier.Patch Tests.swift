@@ -28,6 +28,15 @@ extension `Bezier.Patch Tests` {
         }
 
         @Test
+        func `Rows of one degree make a patch and rows of two degrees do not`() throws {
+            let line = try Bezier<Int>(controlPoints: [1, 2])
+            let other = try Bezier<Int>(controlPoints: [3, 4])
+            let point = try Bezier<Int>(controlPoints: [5])
+            #expect(try Bezier<Int>.Patch(rows: [line, other]).controlPoints == [1, 2, 3, 4])
+            #expect(throws: Bezier<Int>.Error.ragged) { try Bezier<Int>.Patch(rows: [line, point]) }
+        }
+
+        @Test
         func `Degrees follow the control net and are never reduced`() throws {
             let patch = try patch()
             #expect(patch.degree.u == 3)
