@@ -24,6 +24,7 @@ extension `Bezier.Patch Tests` {
         func `Empty and ragged control nets are rejected with the owned error`() {
             #expect(throws: Bezier<Int>.Error.empty) { try Bezier<Int>.Patch(rows: []) }
             #expect(throws: Bezier<Int>.Error.empty) { try Bezier<Int>.Patch(controlPoints: [[1], []]) }
+            #expect(throws: Bezier<Int>.Error.empty) { try Bezier<Int>.Patch(controlPoints: [[], [1]]) }
             #expect(throws: Bezier<Int>.Error.ragged) { try Bezier<Int>.Patch(controlPoints: [[1, 2], [3]]) }
         }
 
@@ -50,6 +51,35 @@ extension `Bezier.Patch Tests` {
             let flat = try Bezier<Int>.Patch(controlPoints: [[1, 1], [1, 1]])
             #expect(flat.degree.u == 1)
             #expect(flat.degree.v == 1)
+        }
+
+        @Test
+        func `A place outside the control net holds no point`() throws {
+            let patch = try patch()
+            #expect(patch[2, 3] == 6)
+            #expect(patch[3, 0] == nil)
+            #expect(patch[0, 4] == nil)
+            #expect(patch[Ordinal(UInt.max), 0] == nil)
+            #expect(patch[0, Ordinal(UInt.max)] == nil)
+            #expect(patch[Ordinal(UInt(Int.max)), Ordinal(UInt(Int.max))] == nil)
+        }
+
+        @Test
+        func `Evaluation collapses the net of a patch of any shape`() throws {
+            for (height, width) in [(1, 1), (1, 4), (4, 1), (2, 3), (3, 2), (5, 4)] {
+                let rows = (0..<height).map { row in (0..<width).map { [Double((row * 7 + $0 * 5) % 11)] } }
+                let patch = try Bezier<[Double]>.Patch(controlPoints: rows)
+                let middle: ([Double], [Double], Double) -> [Double] = { a, b, t in [interpolate(a[0], b[0], t)] }
+                func collapse(_ points: [[Double]], _ t: Double) -> [Double] {
+                    points.count == 1 ? points[0] : collapse(zip(points, points.dropFirst()).map { middle($0, $1, t) }, t)
+                }
+                let left = rows.map { collapse($0, 0.25) }
+                let across = (0..<width).map { column in collapse(rows.map { $0[column] }, 0.75) }
+                #expect(patch.column(at: 0.25, interpolating: middle).controlPoints == left)
+                #expect(patch.row(at: 0.75, interpolating: middle).controlPoints == across)
+                #expect(patch.value(at: 0.25, 0.75, interpolating: middle) == collapse(left, 0.75))
+                #expect(try Bezier(controlPoints: rows[0]).value(at: 0.25, interpolating: middle) == left[0])
+            }
         }
 
         @Test

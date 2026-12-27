@@ -1,0 +1,219 @@
+[
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift height arithmetic",
+    "digest": "077a7f822767a599-f58f74d226fab40e",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. So the divisor is not 0.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift starts precondition",
+    "digest": "527caa240d9a6c4a-37ecd290e4600ea0",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. So the step is not 0.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift degree arithmetic",
+    "digest": "eb881b528ac25577-ba63608c2134bf2f",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. So width - 1 is at least 0.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift degree arithmetic",
+    "digest": "a1e853ce9ab64188-ba63608c2134bf2f",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. So the height is at least 1 and height - 1 is at least 0.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift subscript index",
+    "digest": "2fcc9f679d5cb009-af7bed63848dc801",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. The guards hold column below width and start below the count; start is a multiple of width, as the count is, so a whole row follows start and start + column lies in it. Int(exactly:) gives no negative row or column.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift subscript arithmetic",
+    "digest": "bb9078586becd094-af7bed63848dc801",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. The guards hold start below the count and column below width, and start is a multiple of width, so the sum is below the count.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift transposed range",
+    "digest": "b2c38e0a7628d0af-ec61527aa598a772",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. So the range starts below its end.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift transposed index",
+    "digest": "469bfb0c21c0283e-ec61527aa598a772",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. index starts at a column from 0 and only grows by width, and the loop condition holds it below the count.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift transposed arithmetic",
+    "digest": "1a83763a9d0d3c0c-ec61527aa598a772",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. index is below the count by the loop condition and width is at most the count, so the sum is below twice the length of an array, which fits an Int.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift row range",
+    "digest": "fc24dd8fafcda6f5-0c7835535735f08c",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. So the range starts below its end.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift row unseen",
+    "digest": "8396c4959217297d-0c7835535735f08c",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. removeSubrange takes every range within the bounds, and width is from 1 to the count of work, which is a copy of controlPoints.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift column unseen",
+    "digest": "ef069cac4cc6e211-1a411c87fa4cec98",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. removeSubrange takes every range within the bounds, and height is controlPoints.count / width, from 1 to the count of work, which is a copy of controlPoints.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift collapseRows index",
+    "digest": "5e9076d8c0464253-39e26321ef9f3798",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. starts has one element for each row, so row is below the height, which is at most the count; both callers hand over a buffer as long as controlPoints.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift encode range",
+    "digest": "f3240b241840ba1d-dd95b89e4c5bc952",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. So the range starts below its end.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift encode index",
+    "digest": "074a3c7a37515d53-dd95b89e4c5bc952",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. start is an element of starts, a multiple of width below the count, and column is below width, so the sum is below the count.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.Patch.swift encode arithmetic",
+    "digest": "d178959df046abf3-dd95b89e4c5bc952",
+    "claim": "safe",
+    "reason": "Every initializer that stores width stores at least 1, and a count of points that is width times a height of at least 1: init(rows:) and init(controlPoints:) refuse empty and ragged rows, init(from:) refuses them too, and init(rectangular:width:) is called by transposed, map and init(from:) with such a net. start is an element of starts, a multiple of width below the count, and column is below width, so the sum is below the count.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift start index",
+    "digest": "d997214f171a4688-7a866b5f7c7624dc",
+    "claim": "safe",
+    "reason": "No curve is empty: init(controlPoints:) and init(from:) refuse an empty list, the other public initializers write one to four points, and each caller of init(nonempty:) hands over a list that has a point. So index 0 exists.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift end index",
+    "digest": "0ef4ba8de88666cf-7a866b5f7c7624dc",
+    "claim": "safe",
+    "reason": "No curve is empty: init(controlPoints:) and init(from:) refuse an empty list, the other public initializers write one to four points, and each caller of init(nonempty:) hands over a list that has a point. So the last index is at least 0.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift split index",
+    "digest": "4fc70cfba3e1f912-91a99301bf828749",
+    "claim": "safe",
+    "reason": "index runs from last down to level, and level starts at 1, so index - 1 is from 0 to last - 1; left is a copy of controlPoints, whose last index is last.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift split index",
+    "digest": "0bb18e04cdf563d2-91a99301bf828749",
+    "claim": "safe",
+    "reason": "index runs from last down to level, and level starts at 1, so it is from 1 to last; left is a copy of controlPoints, whose last index is last.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift split index",
+    "digest": "fa863e661b931c88-91a99301bf828749",
+    "claim": "safe",
+    "reason": "The loop holds level from 1 to last, so last - level is from 0 to last - 1; right is a copy of controlPoints, whose last index is last.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift split index",
+    "digest": "a1e9990f8c140a51-91a99301bf828749",
+    "claim": "safe",
+    "reason": "The loop runs only when last is at least 1; left is a copy of controlPoints, whose last index is last.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift withCopy unseen",
+    "digest": "b03f36a4abb9ef6a-e8509219665c4441",
+    "claim": "safe",
+    "reason": "It asks for a capacity that is not negative; points.count, the count of an array, is handed over.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift withCopy unseen",
+    "digest": "b89adef08f736e73-e8509219665c4441",
+    "claim": "safe",
+    "reason": "It asks for a buffer that holds the elements; the buffer was made with capacity points.count and gets exactly those points.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift withCopy unseen",
+    "digest": "4dfdb99991c51155-e8509219665c4441",
+    "claim": "safe",
+    "reason": "It asks for a buffer whose every element is initialized; the line before gave it points.count points, its whole capacity, and body only replaces elements.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift collapse arithmetic",
+    "digest": "13f80980127c3507-e8509219665c4441",
+    "claim": "safe",
+    "reason": "In collapse every caller hands over a start, a step of at least 1 and a count of at least 1 with start + (count - 1) * step below the length of work: value(at:) all points of a curve, row(at:) a column below width with height points, collapseRows(of:) one row of width points, value(at:_:) the first height points. index grows by step at most count - 1 times from start, so the sum is below the length of work.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift collapse index",
+    "digest": "3ac496a8eebdedf0-e8509219665c4441",
+    "claim": "safe",
+    "reason": "In collapse every caller hands over a start, a step of at least 1 and a count of at least 1 with start + (count - 1) * step below the length of work: value(at:) all points of a curve, row(at:) a column below width with height points, collapseRows(of:) one row of width points, value(at:_:) the first height points. index grows by step at most count - 2 times from start before it is read, so it is below the length of work.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift collapse index",
+    "digest": "6fc6e7fb54a980f9-e8509219665c4441",
+    "claim": "safe",
+    "reason": "In collapse every caller hands over a start, a step of at least 1 and a count of at least 1 with start + (count - 1) * step below the length of work: value(at:) all points of a curve, row(at:) a column below width with height points, collapseRows(of:) one row of width points, value(at:_:) the first height points. next is start plus at most count - 1 steps, so it is below the length of work.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift collapse index",
+    "digest": "6ea5156e0972bfa9-e8509219665c4441",
+    "claim": "safe",
+    "reason": "In collapse every caller hands over a start, a step of at least 1 and a count of at least 1 with start + (count - 1) * step below the length of work: value(at:) all points of a curve, row(at:) a column below width with height points, collapseRows(of:) one row of width points, value(at:_:) the first height points. So start itself is below the length of work.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift Bezier.capacity condition",
+    "digest": "c0196829749a5b48",
+    "claim": "unnoticeable",
+    "reason": "The number only says how much room to reserve before points are appended. A smaller number changes the speed and no decoded or stored point; the product overflows only for a net that no memory holds.",
+    "writer": 9985
+  },
+  {
+    "place": "Sources/Bezier/Bezier.swift Bezier.capacity result",
+    "digest": "43e4e7faac28075b",
+    "claim": "unnoticeable",
+    "reason": "The number only says how much room to reserve before the decoded points are appended. With 0 the array grows by itself and holds the same points; only the speed changes.",
+    "writer": 9985
+  }
+]
