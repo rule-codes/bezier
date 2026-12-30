@@ -155,13 +155,6 @@
   },
   {
     "place": "Sources/Bezier/Bezier.swift withCopy unseen",
-    "digest": "b03f36a4abb9ef6a-e8509219665c4441",
-    "claim": "safe",
-    "reason": "It asks for a capacity that is not negative; points.count, the count of an array, is handed over.",
-    "writer": 9985
-  },
-  {
-    "place": "Sources/Bezier/Bezier.swift withCopy unseen",
     "digest": "b89adef08f736e73-e8509219665c4441",
     "claim": "safe",
     "reason": "It asks for a buffer that holds the elements; the buffer was made with capacity points.count and gets exactly those points.",
