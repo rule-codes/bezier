@@ -43,6 +43,7 @@ extension `Bezier.Patch Tests` {
             #expect(patch.degree.u == 3)
             #expect(patch.degree.v == 2)
             #expect(patch.controlPoints.count == 12)
+            #expect(patch.width == 4)
             #expect(patch[0, 1] == 1)
             #expect(patch[2, 1] == 0)
             let constant = try Bezier<Int>.Patch(controlPoints: [[5]])

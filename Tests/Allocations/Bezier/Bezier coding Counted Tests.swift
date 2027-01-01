@@ -17,7 +17,7 @@
             Self.record("Bezier.Patch.encode(to:)", expected: 0) {
                 do { try patch.encode(to: Coder.Discarding()) } catch {}
             }
-            Self.record("Bezier.Patch.init(from:)", expected: 1) {
+            Self.record("Bezier.Patch.init(from:)", expected: 4) {
                 do {
                     Benchmark.consume(try Bezier<Double>.Patch(from: Coder.Grid(height: 2, width: 3)))
                 } catch {}

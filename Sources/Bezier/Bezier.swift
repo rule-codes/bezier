@@ -33,8 +33,26 @@ extension Bezier {
         at parameter: Parameter,
         interpolating interpolate: (Point, Point, Parameter) throws(Failure) -> Point
     ) throws(Failure) -> Point {
-        unsafe try Self.withCopy(of: controlPoints) { work throws(Failure) -> Point in
-            unsafe try Self.collapse(work, from: 0, by: 1, count: controlPoints.count, at: parameter, interpolating: interpolate)
+        try value(at: parameter, interpolating: interpolate) { point throws(Failure) in point }
+    }
+
+    @inlinable
+    internal func value<Value, Parameter, Failure: Swift::Error>(
+        at parameter: Parameter,
+        interpolating interpolate: (Value, Value, Parameter) throws(Failure) -> Value,
+        of value: (Point) throws(Failure) -> Value
+    ) throws(Failure) -> Value {
+        try withTemporaryAllocation(of: Value.self, capacity: controlPoints.count) { work throws(Failure) -> Value in
+            for point in controlPoints { work.append(try value(point)) }
+            var values = work.mutableSpan
+            var last = degree
+            while last > 0 {
+                for index in 0..<last {
+                    values[index] = try interpolate(values[index], values[index + 1], parameter)
+                }
+                last -= 1
+            }
+            return values[0]
         }
     }
 
@@ -88,55 +106,10 @@ extension Bezier {
     internal init(nonempty controlPoints: [Point]) { self.controlPoints = controlPoints }
 }
 
-extension Bezier {
-    @inlinable
-    internal static func withCopy<Result, Failure: Swift::Error>(
-        of points: [Point],
-        _ body: (UnsafeMutableBufferPointer<Point>) throws(Failure) -> Result
-    ) throws(Failure) -> Result {
-        try withUnsafeTemporaryAllocation(of: Point.self, capacity: points.count) { buffer throws(Failure) -> Result in
-            _ = unsafe buffer.initialize(from: points)
-            defer { unsafe buffer.deinitialize() }
-            return unsafe try body(buffer)
-        }
-    }
-
-    @inlinable
-    internal static func capacity(_ rows: Int, _ columns: Int) -> Int {
-        let total = rows.multipliedReportingOverflow(by: columns)
-        return total.overflow ? 0 : total.partialValue
-    }
-
-    @inlinable
-    @discardableResult
-    internal static func collapse<Parameter, Failure: Swift::Error>(
-        _ work: UnsafeMutableBufferPointer<Point>,
-        from start: Int,
-        by step: Int,
-        count: Int,
-        at parameter: Parameter,
-        interpolating interpolate: (Point, Point, Parameter) throws(Failure) -> Point
-    ) throws(Failure) -> Point {
-        var count = count
-        while count > 1 {
-            var index = start
-            for _ in 1..<count {
-                let next = index + step
-                unsafe work[index] = try interpolate(work[index], work[next], parameter)
-                index = next
-            }
-            count -= 1
-        }
-        return unsafe work[start]
-    }
-}
-
 #if !hasFeature(Embedded)
     extension Bezier {
         @usableFromInline
-        internal static func capacity(announced rows: Int?, _ columns: Int?) -> Int {
-            Swift.max(0, Swift.min(capacity(rows ?? 0, columns ?? 0), 4096))
-        }
+        internal static func capacity(announced count: Int?) -> Int { Swift.max(0, Swift.min(count ?? 0, 4096)) }
     }
 
     extension Bezier: Encodable where Point: Encodable {
@@ -152,7 +125,7 @@ extension Bezier {
         public init(from decoder: any Decoder) throws {
             var container = try decoder.unkeyedContainer()
             var points: [Point] = []
-            points.reserveCapacity(Self.capacity(announced: container.count, 1))
+            points.reserveCapacity(Self.capacity(announced: container.count))
             while !container.isAtEnd { points.append(try container.decode(Point.self)) }
             guard !points.isEmpty else {
                 throw DecodingError.dataCorruptedError(
