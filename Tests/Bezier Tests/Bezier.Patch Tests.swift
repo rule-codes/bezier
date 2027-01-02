@@ -60,8 +60,8 @@ extension `Bezier.Patch Tests` {
             #expect(patch[2, 3] == 6)
             #expect(patch[3, 0] == nil)
             #expect(patch[0, 4] == nil)
-            #expect(patch[Ordinal(UInt.max), 0] == nil)
-            #expect(patch[0, Ordinal(UInt.max)] == nil)
+            #expect(patch[Ordinal.max, 0] == nil)
+            #expect(patch[0, Ordinal.max] == nil)
             #expect(patch[Ordinal(UInt(Int.max)), Ordinal(UInt(Int.max))] == nil)
         }
 
